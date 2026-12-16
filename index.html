@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aisling (Angxuan) Wu — Instructional Designer | EdTech & AI Literacy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (典雅衬线体) & Inter & Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', '-apple-system', 'sans-serif'],
+                        serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        // 典雅草木米白与鼠尾草浅绿调色板
+                        botanical: {
+                            bg: '#F6F7F2',       // 温润米白草木底色
+                            sage: '#E9EFE6',     // 浅草木绿卡片/区块底色
+                            sageDark: '#4A634E', // 深苔藓绿强调色
+                            leaf: '#6B856E',     // 柔和植物绿
+                            sand: '#EFECE4',     // 暖亚麻米色
+                            ink: '#1F2922',      // 深森林炭黑主文字
+                            muted: '#5C6960',    // 柔和灰绿正文
+                            subtle: '#8A968D',   // 浅灰绿辅助字
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F6F7F2;
+            color: #1F2922;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* 典雅草木纹理背景点缀 */
+        .botanical-pattern {
+            background-image: radial-gradient(#6B856E 0.6px, transparent 0.6px);
+            background-size: 28px 28px;
+        }
+
+        /* 玻璃拟态导航 */
+        .glass-header {
+            background: rgba(246, 247, 242, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* The spine and front share a hinge. Their projected widths keep the row centred. */
+        @property --opened {
+            syntax: "<number>";
+            inherits: true;
+            initial-value: 0;
+        }
+        #bookshelf {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-width: 541px;
+        }
+        .book-item {
+            --hinge: calc(54px * (1 - var(--opened)));
+            position: relative;
+            flex: none;
+            width: calc(var(--hinge) + 245px * var(--opened));
+            height: 310px;
+            perspective: 950px;
+            perspective-origin: var(--hinge) center;
+            cursor: pointer;
+            transition: --opened 680ms cubic-bezier(.22,.68,.25,1);
+        }
+        .book-item.active { --opened: 1; }
+        .book-item:focus-visible { outline: 2px solid #415c47; outline-offset: 6px; }
+        .book-spine, .book-cover {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            backface-visibility: hidden;
+            pointer-events: none;
+        }
+        .book-spine {
+            left: calc(var(--hinge) - 54px);
+            width: 54px;
+            border-radius: 4px 2px 2px 4px;
+            transform-origin: right center;
+            transform: rotateY(calc(-1 * acos(1 - var(--opened))));
+            box-shadow: inset -4px 0 7px #0001, 2px 6px 14px #1f292214;
+        }
+        #bookshelf .book-spine-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            font: 500 12px/1.2 Inter, Arial, sans-serif;
+            letter-spacing: .08em;
+            white-space: nowrap;
+        }
+        .book-cover {
+            left: var(--hinge);
+            width: 245px;
+            border-radius: 3px 8px 8px 3px;
+            transform-origin: left center;
+            transform: rotateY(acos(var(--opened)));
+            box-shadow: -4px 0 0 #0001, 10px 16px 30px #1f29221f;
+        }
+        .book-item.active .book-cover { pointer-events: auto; }
+        .book-item:not(.active) .book-spine { pointer-events: auto; }
+        @media (prefers-reduced-motion: reduce) {
+            .book-item { transition: none; }
+        }
+
+        /* 滚动渐入动画 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    
+#folders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-top:48px}
+.folder{display:flex;flex-direction:column;align-items:center;gap:20px;color:#303d33;font:500 14px/1.45 Inter,sans-serif;text-wrap:balance}
+.case{position:relative;display:block;width:86%;max-width:165px;aspect-ratio:1.3;isolation:isolate;filter:drop-shadow(0 10px 7px #20291e29)}
+.case:before,.case:after,.paper{content:"";position:absolute;border-radius:8% / 10%}
+.case:before{inset:4% 4% 0;background:linear-gradient(140deg,#ffffff40,transparent 60%),var(--tone);box-shadow:inset 0 2px 3px #ffffff80}
+.paper{width:53%;height:74%;left:30%;top:9%;background:#fafaf7;box-shadow:0 1px 4px #0002;transition:translate .3s}
+.paper:before{content:"";position:absolute;inset:14% 12%;background:repeating-linear-gradient(#d7d7d4 0 4px,transparent 4px 15px)}
+.paper:first-child{transform:translate(12%,12%) rotate(8deg)}
+.paper:last-child{transform:translate(-27%,-3%) rotate(-11deg)}
+.case:after{inset:22% 0 0;clip-path:polygon(0 0,48% 0,61% 22%,100% 22%,96% 100%,4% 100%);background:linear-gradient(110deg,#fff5,transparent 25%,#ffffff25 67%,#0002),linear-gradient(#ffffff14,var(--tone)),color-mix(in srgb,var(--tone) 36%,transparent);backdrop-filter:blur(4px);box-shadow:inset 0 0 5px #fff8}
+.folder:is(:hover,:focus-visible) .paper{translate:0 -12%}
+.folder:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:5px}
+.samples{display:grid;gap:14px;font:500 14px/1.5 Inter,sans-serif}
+.samples img,.samples video{width:100%;border-radius:12px;border:1px solid #dae2d9}
+.samples img{margin-top:6px;background:white;max-height:58vh;object-fit:contain}
+.samples a{color:#3c5944;text-decoration:underline;text-underline-offset:3px}
+.samples summary{cursor:pointer;padding:10px 0}
+.samples details{border-top:1px solid #dce3d7}
+.pdf-links{display:flex;flex-wrap:wrap;gap:10px 20px}
+#projectModal:not(.hidden){display:flex}
+#projectModal.hidden{display:none}
+body:has(#projectModal.flex){overflow:hidden}
+@media(max-width:850px){#folders{grid-template-columns:repeat(3,1fr);row-gap:32px}}
+@media(max-width:620px){ #folders{grid-template-columns:repeat(2,1fr)} }
+.embroidery h4 {font:600 25px/1.2 'Cormorant Garamond',Georgia,serif;color:#344e3a}
+.embroidery p,.embroidery figcaption {font-weight:400;color:#46594d}
+.embroidery figcaption {margin-top:10px}
+.embroidery small {margin-top:-7px;color:#526252}
+.embroidery video {aspect-ratio:854/480;background:#18241e}
+.embroidery img {aspect-ratio:424/240}
+.clip-links {display:flex;gap:8px;flex-wrap:wrap}
+.clip-links button {padding:8px 13px;background:#e6efe3;border-radius:18px;font-size:13px;color:#324f38}
+.clip-links button:hover {background:#d2e5d0}
+</style>
+</head>
+<body class="selection:bg-[#DCE5D8] selection:text-[#1F2922]">
+
+    <!-- 柔和草木背景装饰 SVG (右上角与左下角极简植物剪影) -->
+    <div class="fixed top-0 right-0 pointer-events-none opacity-[0.14] z-0 overflow-hidden">
+        <svg width="460" height="460" viewBox="0 0 460 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M460 0C360 40 280 130 250 240C330 200 410 130 460 0Z" fill="#6B856E"/>
+            <path d="M420 60C320 110 240 210 200 330C290 280 370 190 420 60Z" fill="#8FA691"/>
+            <path d="M460 150C380 190 310 270 280 370C350 330 420 250 460 150Z" fill="#4A634E"/>
+        </svg>
+    </div>
+
+    <!-- 顶部固定导航栏 (5个核心锚点) -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-header border-b border-[#DCE3D7]">
+        <div class="max-w-5xl mx-auto px-6 sm:px-10 h-16 sm:h-20 flex items-center justify-between">
+            <a href="#top" class="flex items-center gap-2.5 group">
+                <span class="w-2.5 h-2.5 rounded-full bg-botanical-sageDark group-hover:scale-125 transition-transform"></span>
+                <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-botanical-ink">Aisling Wu</span>
+            </a>
+
+            <!-- 5 个指定锚点导航 -->
+            <nav class="hidden md:flex items-center gap-8 text-sm text-botanical-muted font-medium">
+                <a href="#about" class="hover:text-botanical-sageDark transition-colors">About</a>
+                <a href="#work" class="hover:text-botanical-sageDark transition-colors">Work</a>
+                <a href="#tools" class="hover:text-botanical-sageDark transition-colors">Tools</a>
+            </nav>
+
+            <!-- 移动端快捷菜单触发 -->
+            <div class="flex items-center gap-3">
+                <a href="#work" class="md:hidden text-xs font-medium px-3 py-1.5 rounded-full bg-botanical-sage text-botanical-sageDark">Work</a>
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 pt-28 sm:pt-36 pb-20">
+
+        <!-- =========================================================
+             板块 1：Hero 首屏定位 (上方) + 独立全宽交互式 3D 书架 (下方)
+        ========================================================= -->
+        <section class="pb-20 sm:pb-28 border-b border-[#DCE3D7] space-y-12 sm:space-y-16">
+            
+            <!-- 上半部分：个人定位与 JD 关键词 (单列居中/左对齐宽版，留白充足) -->
+            <div class="max-w-3xl space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-botanical-sage border border-[#D2DEC9] text-botanical-sageDark text-xs font-medium tracking-wide">
+                    <i data-lucide="sprout" class="w-3.5 h-3.5"></i>
+                    <span>Aisling (Angxuan) Wu — Instructional Designer</span>
+                </div>
+
+                <h1 class="font-serif text-3xl sm:text-5xl font-semibold text-botanical-ink leading-[1.18] tracking-tight">
+                    Designing thoughtful, self-paced learning experiences for the age of AI.
+                </h1>
+
+                <!-- 一句话核心定位 (直接融入 JD 关键词) -->
+                <p class="text-base sm:text-lg text-botanical-muted leading-relaxed font-normal">
+                    "I design <strong class="font-medium text-botanical-ink">self-paced learning resources</strong>, <strong class="font-medium text-botanical-ink">teacher-facing guides</strong> and <strong class="font-medium text-botanical-ink">short instructional videos</strong> — with a focus on helping learners use <strong class="font-medium text-botanical-sageDark">AI and information responsibly</strong>."
+                </p>
+
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-botanical-muted pt-1">
+                    <span class="inline-flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-botanical-sageDark"></i>
+                        Hong Kong
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="#work" class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-botanical-sageDark text-white text-sm font-medium hover:bg-[#3A503E] transition-all shadow-sm hover:shadow">
+                        <span>View My Work</span>
+                        <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 下半部分：单独占一行的全宽交互式 3D 书架 (5本书同时完整展示，无需左右滑动) -->
+            <div class="w-full">
+                <div class="w-full overflow-x-auto bg-[#EBF0E7]/75 botanical-pattern rounded-3xl p-6 sm:p-10 border border-[#D7E1D1] shadow-inner">
+                    <!-- 书架顶部标题 -->
+                    <div class="flex items-center justify-center gap-4 mb-7">
+                        <span class="h-[1px] w-12 sm:w-20 bg-[#B6C4AF]"></span>
+                        <span class="text-xs font-medium uppercase tracking-[0.22em] text-botanical-muted">Curated Portfolio Shelf</span>
+                        <span class="h-[1px] w-12 sm:w-20 bg-[#B6C4AF]"></span>
+                    </div>
+
+                    <!-- 3D 交互书脊列表：全宽容器下 4 本竖立书脊 (4×56px) + 1 本展开封面 (250px) 总宽仅约 530px，所有桌面/平板屏均可一览无余 -->
+                    <div class="bookshelf-container flex items-center justify-center gap-3 sm:gap-5 py-2" id="bookshelf">
+                        
+                        <!-- Book 1 (默认展开展示，鼠标移到其他书本时自动切换) -->
+                        <div class="book-item active" onclick="openProjectDetail('ib')">
+                            <!-- 书脊 -->
+                            <div class="book-spine bg-[#4A634E] text-[#F6F7F2]">
+                                <span class="book-spine-text text-xs font-medium">IB Chinese A · 11-Lesson Unit</span>
+                            </div>
+                            <!-- 展开后的封面 -->
+                            <div class="book-cover bg-[#FCFDFB] border border-[#D4DFCE] p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-botanical-sageDark font-semibold mb-2">
+                                        <span>Module 01</span>
+                                        <span>Self-Paced</span>
+                                    </div>
+                                    <h3 class="font-serif text-xl font-semibold text-botanical-ink leading-snug mb-2">
+                                        IB Chinese A Individual Oral
+                                    </h3>
+                                    <p class="text-xs text-botanical-muted leading-relaxed">
+                                        11-lesson unit turning passage selection & global issue framing into a clear step-by-step path.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-[#E6ECE2] flex items-center justify-between text-[11px] font-medium text-botanical-sageDark">
+                                    <span>Slides · Quizzes · Hub</span>
+                                    <span>Inspect →</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Book 2 -->
+                        <div class="book-item" onclick="openProjectDetail('flowchart')">
+                            <div class="book-spine bg-[#C87D55] text-white">
+                                <span class="book-spine-text text-xs font-medium">Oral Assessment Flowchart</span>
+                            </div>
+                            <div class="book-cover bg-[#FAF6F0] border border-[#E5D8C5] p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-[#A65E38] font-semibold mb-2">
+                                        <span>Visual Guide</span>
+                                        <span>Infographic</span>
+                                    </div>
+                                    <h3 class="font-serif text-xl font-semibold text-botanical-ink leading-snug mb-2">
+                                        Assessment Prep Flowchart
+                                    </h3>
+                                    <p class="text-xs text-botanical-muted leading-relaxed">
+                                        Making implicit reasoning explicit: connecting Issue → Claim → Evidence visually.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-[#EAE0D0] flex items-center justify-between text-[11px] font-medium text-[#A65E38]">
+                                    <span>Cognitive Scaffolding</span>
+                                    <span>Inspect →</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Book 3 -->
+                        <div class="book-item" onclick="openProjectDetail('srilanka')">
+                            <div class="book-spine bg-[#7A917E] text-white">
+                                <span class="book-spine-text text-xs font-medium">Cantonese Embroidery</span>
+                            </div>
+                            <div class="book-cover bg-[#F4F8F4] border border-[#CFE0D1] p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-botanical-sageDark font-semibold mb-2">
+                                        <span>Two lessons</span>
+                                        <span>Cross-Cultural</span>
+                                    </div>
+                                    <h3 class="font-serif text-xl font-semibold text-botanical-ink leading-snug mb-2">
+                                        One Craft, Two Classrooms
+                                    </h3>
+                                    <p class="text-xs text-botanical-muted leading-relaxed">
+                                        An online lesson in Sri Lanka and a treasure hunt for children in mainland China.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-[#DCE7DD] flex items-center justify-between text-[11px] font-medium text-botanical-sageDark">
+                                    <span>PowerPoint · Video</span>
+                                    <span>Inspect →</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Book 4 -->
+                        <div class="book-item" onclick="openProjectDetail('ai')">
+                            <div class="book-spine bg-[#36453B] text-[#EBF0E7]">
+                                <span class="book-spine-text text-xs font-medium">AI-Assisted Workflow & Checks</span>
+                            </div>
+                            <div class="book-cover bg-[#F2F5F3] border border-[#CBD6CE] p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-botanical-ink font-semibold mb-2">
+                                        <span>Responsible AI</span>
+                                        <span>Verification</span>
+                                    </div>
+                                    <h3 class="font-serif text-xl font-semibold text-botanical-ink leading-snug mb-2">
+                                        AI-Assisted Excel Workflow
+                                    </h3>
+                                    <p class="text-xs text-botanical-muted leading-relaxed">
+                                        Drafted formulas with GenAI and built cross-sheet checks to verify every output.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-[#D8E1DA] flex items-center justify-between text-[11px] font-medium text-botanical-ink">
+                                    <span>Accuracy & Audit</span>
+                                    <span>Inspect →</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Book 5 -->
+                        <div class="book-item" onclick="openProjectDetail('aia')">
+                            <div class="book-spine bg-[#DFD8C8] text-[#2F3A32]">
+                                <span class="book-spine-text text-xs font-medium">AIA Onboarding Training</span>
+                            </div>
+                            <div class="book-cover bg-[#FDFBF7] border border-[#E6DFD1] p-5 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-[#7A6F5B] font-semibold mb-2">
+                                        <span>Enablement</span>
+                                        <span>Knowledge Base</span>
+                                    </div>
+                                    <h3 class="font-serif text-xl font-semibold text-botanical-ink leading-snug mb-2">
+                                        AIA Onboarding & Guides
+                                    </h3>
+                                    <p class="text-xs text-botanical-muted leading-relaxed">
+                                        Interactive workshop deck, illustrated quick-start guides, and structured wiki.
+                                    </p>
+                                </div>
+                                <div class="pt-3 border-t border-[#EBE4D6] flex items-center justify-between text-[11px] font-medium text-[#7A6F5B]">
+                                    <span>Workshop · Wiki</span>
+                                    <span>Inspect →</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <p class="text-center text-xs text-botanical-subtle mt-5">
+                        Hover over a spine to preview · Click the cover to explore
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =========================================================
+             板块 2：About / 关于我
+        ========================================================= -->
+        <section id="about" class="py-20 sm:py-28 border-b border-[#DCE3D7] reveal">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12 items-start">
+                <!-- 左侧标题与极简卡片 -->
+                <div class="md:col-span-4 space-y-5">
+                    <div>
+                        <span class="text-xs font-medium uppercase tracking-widest text-botanical-subtle block mb-2">01 / Profile</span>
+                        <h2 class="font-serif text-3xl font-semibold text-botanical-ink">About</h2>
+                    </div>
+
+                    <!-- 干净的学术与学习快照卡 -->
+                    <div class="p-5 rounded-2xl bg-botanical-sage/70 border border-[#D5E0CE] space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-botanical-sageDark shadow-xs">
+                                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-medium text-botanical-ink">The University of Hong Kong</div>
+                                <div class="text-xs text-botanical-muted">Master of Education (MEd)</div>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-[#D2DEC9] flex items-center gap-2 text-xs text-botanical-sageDark font-medium">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span>Currently learning: H5P & Articulate 360</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧 3-4 句真实故事叙事 -->
+                <div class="md:col-span-8 space-y-5 text-base sm:text-[17px] text-botanical-muted leading-relaxed font-normal">
+                    <p>
+                        With a <strong class="font-medium text-botanical-ink">Master of Education (MEd) from The University of Hong Kong</strong>, I bridge curriculum pedagogy with clear, structured digital media. Over the past few years, I have designed self-paced learning modules, step-by-step visual guides, and narrated micro-lessons for diverse learners across secondary, higher-ed, and corporate contexts.
+                    </p>
+                    <p>
+                        My focus on <strong class="font-medium text-botanical-ink">AI literacy and responsible use</strong> comes directly from hands-on practice: while building an AI-assisted inventory workflow at <span class="italic text-botanical-ink">iPhoneTree</span>, I saw firsthand how generative AI accelerates drafting—yet easily introduces subtle errors unless paired with deliberate human verification and cross-checking habits.
+                    </p>
+                    <p>
+                        To expand my interactive authoring toolkit, <strong class="font-medium text-botanical-sageDark">I am currently learning H5P and Articulate 360</strong>, exploring how branching scenarios and embedded formative checks can make self-paced modules even more responsive and accessible.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             板块 3：Selected Work / 作品集 (核心，占最大篇幅)
+        ========================================================= -->
+        
+<section id="work" class="py-20 sm:py-28 border-b border-[#DCE3D7] reveal">
+   <span class="text-xs font-medium uppercase tracking-widest text-botanical-subtle block mb-2">02 / Portfolio</span>
+   <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-botanical-ink">Selected Work</h2>
+   <div id="folders"></div>
+</section>
+
+        <!-- =========================================================
+             板块 4：Skills & Tools / 诚实透明的工具矩阵 (Tools I Use)
+        ========================================================= -->
+        <section id="tools" class="py-20 sm:py-28 border-b border-[#DCE3D7] reveal">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-12">
+                <div class="md:col-span-4 space-y-3">
+                    <span class="text-xs font-medium uppercase tracking-widest text-botanical-subtle block">03 / Toolkit</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-botanical-ink">Tools I Use</h2>
+                    <p class="text-sm text-botanical-muted leading-relaxed">
+                        An honest snapshot of my daily authoring stack and the interactive eLearning tools I am actively mastering.
+                    </p>
+                </div>
+
+                <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- 组 1: eLearning & authoring -->
+                    <div class="p-6 rounded-2xl bg-white border border-[#DCE3D7] space-y-3.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-botanical-sageDark">
+                            <i data-lucide="monitor-play" class="w-4 h-4"></i>
+                            <span>eLearning & Authoring</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-botanical-sage text-botanical-ink text-xs font-medium">
+                                PowerPoint <span class="text-botanical-sageDark font-normal">(Advanced: Animation & Narration)</span>
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-medium">
+                                H5P <span class="text-amber-700 font-normal">(Building proficiency)</span>
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-900 text-xs font-medium">
+                                Articulate 360 <span class="text-amber-700 font-normal">(Building proficiency)</span>
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">
+                                Moodle <span class="text-botanical-muted font-normal">(User)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 组 2: Multimedia -->
+                    <div class="p-6 rounded-2xl bg-white border border-[#DCE3D7] space-y-3.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-botanical-sageDark">
+                            <i data-lucide="film" class="w-4 h-4"></i>
+                            <span>Multimedia & Design</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">Canva</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">Adobe Photoshop</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">CapCut</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">
+                                DaVinci Resolve <span class="text-botanical-muted font-normal">(Familiar)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 组 3: Data & productivity -->
+                    <div class="p-6 rounded-2xl bg-white border border-[#DCE3D7] space-y-3.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-botanical-sageDark">
+                            <i data-lucide="table-2" class="w-4 h-4"></i>
+                            <span>Data & Productivity</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-botanical-sage text-botanical-ink text-xs font-medium">
+                                Excel <span class="text-botanical-sageDark font-normal">(Cross-sheet validation & reconciliation)</span>
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">Generative AI</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">Word</span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">PowerPoint</span>
+                        </div>
+                    </div>
+
+                    <!-- 组 4: Languages -->
+                    <div class="p-6 rounded-2xl bg-white border border-[#DCE3D7] space-y-3.5">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-botanical-sageDark">
+                            <i data-lucide="languages" class="w-4 h-4"></i>
+                            <span>Languages</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">
+                                English <span class="text-botanical-muted font-normal">(IELTS 7.0)</span>
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">
+                                Cantonese <span class="text-botanical-muted font-normal">(Fluent)</span>
+                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-[#F4F6F2] text-botanical-ink text-xs font-medium">
+                                Putonghua <span class="text-botanical-muted font-normal">(Native)</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <p class="mt-8 text-center text-xs text-botanical-subtle">
+                    © 2026 Angxuan (Aisling) Wu · Instructional Designer · Hong Kong
+                </p>
+
+    </main>
+
+    <!-- 项目详情弹窗 (Project Detail Modal) -->
+    <div id="projectModal" role="dialog" aria-modal="true" aria-labelledby="project-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1F2922]/45 backdrop-blur-xs p-4 sm:p-6">
+        <div class="bg-[#FCFDFB] border border-[#D4DFCE] rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-9 relative shadow-2xl">
+            <button onclick="closeProjectModal()" aria-label="Close modal" class="sticky top-0 float-right w-9 h-9 rounded-full bg-botanical-sage/80 hover:bg-botanical-sage text-botanical-ink flex items-center justify-center transition-colors z-10">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div id="projectModalBody" class="clear-both"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化 Lucide 图标与滚动渐入观察器
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                window.lucide?.createIcons();
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+
+        // 3D 书架鼠标悬停展开控制函数
+        function activateBook(targetBook) {
+            document.querySelectorAll('#bookshelf .book-item').forEach(book => {
+                book.classList.remove('active');
+            });
+            if (targetBook) {
+                targetBook.classList.add('active');
+            }
+        }
+
+        // 5 个项目的完整细节数据 (已根据你的真实教案、Wix网站、流程图与3310库存系统录屏更新)
+        const projectsData = {
+            ib: {
+                badge: 'Self-Paced Curriculum · 11-Lesson Unit & Wix Hub',
+                title: 'IB Chinese A Individual Oral — 11-Lesson Unit',
+                highlight: '“An 11-lesson unit that turns two hard decisions — choosing a passage and framing a global issue — into a visible, step-by-step process.”',
+                context: 'Designed for Year 12 IBDP Chinese A: Language & Literature (SL) students at YCIS and validated through HKU MEd research interviews with 4 frontline IB teachers. Students often struggle to bridge literary devices in classical texts (Pu Songling’s "Ye Sheng", "Nie Xiaoqian", "Xi Fangping") with contemporary Global Issues.',
+                deliverables: [
+                    '11 structured 45-minute lesson plans blending collaborative technique tables, Padlet peer feedback, graphic organizers, and drama freeze-frames.',
+                    'A dedicated Wix Flipped Classroom Resource Hub containing downloadable scaffolding PDFs (Global Issue taxonomy, IO time allocation, transition sentence banks).',
+                    'Iterative refinements based on structured interviews with both veteran (>20 yrs) and novice (<3 yrs) IB teachers.'
+                ],
+                visualHtml: `<div class="samples">
+<a href="https://962447263.wixsite.com/ibchinesea" target="_blank" rel="noopener">Visit the flipped classroom ↗<img src="hub.png" alt="IBDP Chinese A teaching resource website"></a>
+<div class="pdf-links"><a target="_blank" href="unit-plan.pdf">Unit plan & feedback (PDF)</a><a target="_blank" href="research-poster.pdf">Research poster (PDF)</a></div>
+<details><summary>Learning resources on the site</summary>
+<a href="resources-1.png" target="_blank"><img src="resources-1.png" alt="Resources for choosing a global issue and planning transitions"></a>
+<a href="resources-2.png" target="_blank"><img src="resources-2.png" alt="Oral assessment timing, analysis guides and outline"></a></details></div>`
+            },
+            flowchart: {
+                badge: 'Visual Scaffolding · Decision Flowcharts & Structure',
+                title: 'Oral Assessment Preparation Flowcharts',
+                highlight: '“A visual guide that connects issue → claim → evidence for students new to the assessment.”',
+                context: 'First-time IB candidates often treat literary and non-literary analysis as disconnected summaries. I designed a three-part visual scaffold suite: (1) Literary Text Decision Flowchart, (2) Non-Literary Text Filtering Flowchart, and (3) Overall 10-Minute Oral Architecture.',
+                deliverables: [
+                    'Literary & Non-Literary Branching Flowcharts: Built explicit feedback loops ("If sub-claims lack textual techniques → adjust sub-claims or broaden Global Issue / swap non-literary text").',
+                    '10-Minute Oral Structure Blueprint: Color-coded speaking sequence mapping Introduction → Literary Body & Extract → Non-Literary Body & Extract → Comparative Synthesis.',
+                    'Validated in HKU research study as helping novice students build clear mental models of assessment logic.'
+                ],
+                visualHtml: `<div class="samples">
+<details open><summary>Literary text · From issue to evidence</summary><a target="_blank" href="literary.png"><img src="literary.png" alt="Revise the issue or claims if the passage lacks evidence"></a></details>
+<details><summary>Non-literary text · Selecting a text</summary><a target="_blank" href="non-literary.png"><img src="non-literary.png" alt="Check a second text against the same global issue"></a></details>
+<details><summary>Oral structure · Planning the comparison</summary><a target="_blank" href="oral.png"><img src="oral.png" alt="Colour-coded outline for introducing and comparing two texts"></a></details></div>`
+            },
+
+            srilanka: {
+                badge: 'Lesson adaptation · Interactive PowerPoint',
+                title: 'Cantonese Embroidery in Two Classrooms',
+                highlight: 'What can a lychee tell us about an embroidered picture? I used this question to help children in Sri Lanka explore symbolism. In mainland China, I turned the history and everyday uses of embroidery into a treasure hunt.',
+                context: 'For children learning Chinese online, I paired close-ups of familiar objects with short English prompts. For children in the Sanxiaxiang (三下乡) outreach programme, I used a timeline and a game to connect the craft to everyday life.',
+                deliverables: [
+                    'An online lesson in which children identify a motif, predict its meaning and compare their ideas with the explanation.',
+                    'An illustrated history activity and a treasure-hunt quiz that checks what children recall from the lesson.'
+                ],
+                visualHtml: `
+                    <div class="samples embroidery">
+                        <h4>Sri Lanka · Online lesson</h4>
+                        <p>Watch how I reveal “fruits and animals” before asking what the image represents. I use the lychee (荔枝) to introduce the idea of good fortune (吉利).</p>
+                        <video id="embroidery-lesson" controls playsinline preload="metadata" src="embroidery.mp4" aria-label="Recorded lesson on lychees and good fortune"></video>
+                        <small>Recorded lesson — full session available</small>
+                        <div class="clip-links">
+                            <button type="button" data-start="46">0:46 · Slide reveal</button>
+                            <button type="button" data-start="103">1:43 · Lychees and luck</button>
+                        </div>
+                        <details>
+                            <summary>Watch the animated lesson recap</summary>
+                            <img loading="lazy" src="embroidery-recap.gif" alt="Animated PowerPoint conclusion to the Chinese embroidery lesson">
+                        </details>
+                        <h4>Mainland China · Sanxiaxiang outreach</h4>
+                        <p>These two clips show the interactive PowerPoint activities I designed for children.</p>
+                        <figure>
+                            <img loading="lazy" src="embroidery-history.gif" alt="An illustrated map with selectable periods in the history of Cantonese embroidery">
+                            <figcaption><strong>Explore the history.</strong> The map introduces key periods in the craft’s history. Children then look for ways embroidery appears in everyday life.</figcaption>
+                        </figure>
+                        <figure>
+                            <img loading="lazy" src="embroidery-quiz.gif" alt="The treasure hunt opens with a wooden sign and a magnifying glass">
+                            <figcaption><strong>Hunt for clues.</strong> Children draw on the lesson to answer questions as they follow a treasure hunt. Their answers show which ideas need another example.</figcaption>
+                        </figure>
+                    </div>
+                `
+            },
+            ai: {
+                badge: 'Responsible AI & Data Accuracy · 3310 Inventory Workflow',
+                title: 'AI-Assisted Inventory & Cross-Audit Workflow',
+                highlight: '“Used generative AI to draft and debug a workflow, then built cross-sheet checks so every AI-suggested result could be verified against source data.”',
+                context: 'In high-volume device inventory operations (3310 Inventory & Sales System, managing 7,200+ storefront units and 1,900+ finance records), bulk entry and invoice OCR speed up daily logging—but unverified AI parsing can create costly discrepancies between physical stock and accounting ledgers.',
+                deliverables: [
+                    'Used generative AI to draft and debug structured parsing rules and multi-condition Excel lookup formulas for batch SKU normalization.',
+                    'Designed a dual-ledger verification architecture ("Storefront Stock" vs. "Finance Stock") featuring dedicated Audit & Correction tabs (库存查验更正 / 异常库存核对).',
+                    'Implemented mandatory human-in-the-loop verification prompts before AI-recognized invoice items or bulk adjustments are committed to master ledgers.'
+                ],
+                visualHtml: `<div class="samples"><video controls playsinline preload="metadata" src="inventory-demo.mp4" aria-label="Inventory system demonstration"></video><a href="inventory-demo.mp4" target="_blank">Open video in a new tab ↗</a></div>`
+            },
+            aia: {
+                badge: 'Corporate Enablement · Workshop & Knowledge Base',
+                title: 'AIA Onboarding Training Suite',
+                highlight: '“Structured live workshops paired with illustrated step-by-step guides and a searchable knowledge base.”',
+                context: 'New joiners needed a clear, low-friction way to navigate internal workflows and compliance procedures during their first weeks.',
+                deliverables: [
+                    'Designed and delivered interactive onboarding workshop slides with scenario-based walkthroughs.',
+                    'Created clean, illustrated quick-reference guides summarizing multi-step processes on single pages.',
+                    'Organized FAQs and SOPs into a structured internal knowledge base for ongoing self-service support.'
+                ],
+                visualHtml: ''
+            }
+        };
+
+        
+        const folders = document.getElementById('folders');
+        const books = document.querySelectorAll('#bookshelf .book-item');
+        let previousFocus;
+        books.forEach(book => {
+            const spine = book.querySelector('.book-spine');
+            const label = spine.textContent.trim();
+            book.tabIndex = 0;
+            book.setAttribute('role','button');
+            book.setAttribute('aria-label',label);
+            book.onkeydown = event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    book.click();
+                }
+            };
+            const button = document.createElement('button');
+            button.className = 'folder';
+            button.style.setProperty('--tone',spine.className.match(/bg-\[(#[a-fA-F0-9]+)\]/)[1]);
+            button.innerHTML = '<span class="case" aria-hidden="true"><i class="paper"></i><i class="paper"></i><i class="paper"></i></span>';
+            button.append(label);
+            const openDetails = book.onclick;
+            button.onclick = openDetails;
+            book.onpointerenter = event => {
+                if (event.pointerType === 'mouse') activateBook(book);
+            };
+            book.onfocus = () => {
+                if (book.matches(':focus-visible')) activateBook(book);
+            };
+            book.onclick = event => {
+                if (event.detail && !book.classList.contains('active')) {
+                    activateBook(book);
+                    return;
+                }
+                openDetails.call(book, event);
+            };
+            folders.append(button);
+        });
+        document.addEventListener('keydown', event => {
+            const panel = document.getElementById('projectModal');
+            if (panel.classList.contains('hidden')) return;
+            if (event.key === 'Escape') closeProjectModal();
+            if (event.key === 'Tab') {
+                const stops = [...panel.querySelectorAll('button,a,summary,video')].filter(el=>el.getClientRects().length);
+                const first = stops[0], last = stops.at(-1);
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        document.getElementById('projectModalBody').addEventListener('click', event => {
+            const cue = event.target.closest('button[data-start]');
+            if (!cue) return;
+            const lesson = document.getElementById('embroidery-lesson');
+            lesson.currentTime = Number(cue.dataset.start);
+            lesson.play().catch(() => lesson.focus());
+        });
+
+        function openProjectDetail(key) {
+            const item = projectsData[key];
+            if (!item) return;
+
+            const body = document.getElementById('projectModalBody');
+            body.innerHTML = `
+                <span class="inline-block text-xs font-medium px-3 py-1 rounded-full bg-botanical-sage text-botanical-sageDark mb-3">${item.badge}</span>
+                <h3 id="project-title" class="font-serif text-2xl sm:text-3xl font-semibold text-botanical-ink mb-4 leading-tight">${item.title}</h3>
+                
+                <div class="p-4 rounded-2xl bg-botanical-sage/65 text-sm font-medium text-botanical-sageDark mb-6 leading-relaxed">
+                    ${item.highlight}
+                </div>
+
+                ${item.visualHtml ? `<div class="mb-6">${item.visualHtml}</div>` : ''}
+
+                <div class="space-y-5 text-sm leading-relaxed">
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-botanical-subtle mb-1.5">Learning Context & Challenge</h4>
+                        <p class="text-botanical-muted">${item.context}</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-semibold uppercase tracking-wider text-botanical-subtle mb-2">What I Designed & Built</h4>
+                        <ul class="space-y-2 text-botanical-muted">
+                            ${item.deliverables.map(d => `<li class="flex items-start gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-botanical-sageDark mt-2 shrink-0"></span><span>${d}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            // 重新渲染弹窗内新插入的 Lucide 图标
+            window.lucide?.createIcons();
+
+            const modal = document.getElementById('projectModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            previousFocus = document.activeElement;
+            modal.firstElementChild.scrollTop = 0;
+            modal.querySelector('button').focus({preventScroll:true});
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById('projectModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('projectModalBody').replaceChildren();
+            previousFocus?.focus({preventScroll:true});
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target.id === 'projectModal') closeProjectModal();
+        });
+
+    </script>
+</body>
+</html>
