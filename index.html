@@ -169,6 +169,16 @@ body:has(#projectModal.flex){overflow:hidden}
 .clip-links {display:flex;gap:8px;flex-wrap:wrap}
 .clip-links button {padding:8px 13px;background:#e6efe3;border-radius:18px;font-size:13px;color:#324f38}
 .clip-links button:hover {background:#d2e5d0}
+.aia-stack{position:relative;isolation:isolate;aspect-ratio:1.46;background:#eff1eb;border-radius:16px;border:1px solid #dfe4d9}
+.aia-sheet{position:absolute;left:calc(4% + var(--i)*18%);top:calc(9% + var(--i)*5%);width:38%;height:68%;cursor:zoom-in}
+.aia-sheet figure{height:100%;display:flex;flex-direction:column;margin:0;background:#fff;padding:5%;border:1px solid #dadcd4;border-radius:3px;box-shadow:0 5px 14px #23322524;transition:transform .28s ease,box-shadow .28s ease}
+.aia-sheet figcaption{display:flex;gap:6px;align-items:center;font:600 clamp(10px,1vw,13px)/1.3 Inter,sans-serif;color:#384639;padding-bottom:6%;white-space:nowrap}
+.aia-sheet b{color:#986040;font-size:.9em}
+.aia-sheet img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:top;background:white}
+.aia-sheet:is(:hover,:focus-visible){z-index:5}
+.aia-sheet:is(:hover,:focus-visible) figure{transform:translateY(-5%) scale(1.07);box-shadow:0 14px 30px #23322538}
+.aia-sheet:focus-visible figure{outline:2px solid #45684e}
+@media(prefers-reduced-motion:reduce){.aia-sheet figure{transition:none}}
 </style>
 </head>
 <body class="selection:bg-[#DCE5D8] selection:text-[#1F2922]">
@@ -672,7 +682,26 @@ body:has(#projectModal.flex){overflow:hidden}
                     'Created clean, illustrated quick-reference guides summarizing multi-step processes on single pages.',
                     'Organized FAQs and SOPs into a structured internal knowledge base for ongoing self-service support.'
                 ],
-                visualHtml: ''
+                visualHtml: `
+                    <div class="aia-stack" role="group" aria-label="AIA training materials">
+                        <a class="aia-sheet" style="--i:0" href="aia-guides.png" target="_blank" rel="noopener"><figure>
+                            <figcaption><b>01</b> Staff guides ↗</figcaption>
+                            <img src="aia-guides.png" alt="Directory of onboarding, software and professional development guides">
+                        </figure></a>
+                        <a class="aia-sheet" style="--i:1" href="aia-forms.png" target="_blank" rel="noopener"><figure>
+                            <figcaption><b>02</b> Forms &amp; templates ↗</figcaption>
+                            <img src="aia-forms.png" alt="Index of forms, templates and document checklists">
+                        </figure></a>
+                        <a class="aia-sheet" style="--i:2" href="aia-procedures.png" target="_blank" rel="noopener"><figure>
+                            <figcaption><b>03</b> SOP index ↗</figcaption>
+                            <img src="aia-procedures.png" alt="Procedures grouped by account opening and policy signing tasks">
+                        </figure></a>
+                        <a class="aia-sheet" style="--i:3" href="aia-onboarding.jpg" target="_blank" rel="noopener"><figure>
+                            <figcaption><b>04</b> Training map ↗</figcaption>
+                            <img src="aia-onboarding.jpg" alt="Mind map of workshop preparation, policy signing practice, common errors and follow-up resources">
+                        </figure></a>
+                    </div>
+                    <p class="mt-3 text-xs text-botanical-muted">Hover to bring a sheet forward. Click to open the full image in a new tab.</p>`
             }
         };
 
